@@ -3,198 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StyleCheck AI - Ο Προσωπικός σου Στυλίστας</title>
+  <title>StyleCheck AI</title>
   <style>
-    :root {
-      --bg: #faf8f6;
-      --card: #ffffff;
-      --primary: #1a1a1a;
-      --accent: #c89666;
-      --text: #2d2d2d;
-      --muted: #757575;
-      --border: #eae4de;
-    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
-    .app-container { width: 100%; max-width: 480px; background: var(--card); border-radius: 24px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-    header { text-align: center; margin-bottom: 20px; }
-    h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; color: var(--primary); }
-    h1 span { color: var(--accent); font-style: italic; }
-    p.subtitle { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
-    .credits-badge {
-      display: inline-block; background: #fdf6ee; color: var(--accent); border: 1px solid var(--accent);
-      padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 10px;
-    }
-    .section { margin-bottom: 20px; }
-    label.sec-title { display: block; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; color: var(--muted); }
-    select {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
-      font-size: 15px; background: var(--bg); color: var(--primary); outline: none;
-    }
-    .gender-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .gender-btn {
-      padding: 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg);
-      font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; color: var(--primary);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .gender-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .photo-btn {
-      border: 2px dashed var(--accent); border-radius: 14px; padding: 16px 10px; text-align: center;
-      background: #fdfbf9; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); display: block;
-    }
-    .photo-btn span { font-size: 24px; display: block; margin-bottom: 4px; }
-    
-    /* Περιοχή Φωτογραφίας & Εφέ Σάρωσης (Scanner) */
-    .preview-wrapper {
-      position: relative; width: 100%; margin-top: 14px; border-radius: 14px;
-      overflow: hidden; display: none; border: 2px solid var(--accent);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-    }
-    #preview { width: 100%; max-height: 400px; object-fit: cover; display: block; }
-    .scanner-line {
-      display: none; position: absolute; left: 0; width: 100%; height: 4px;
-      background: #ffd700; box-shadow: 0 0 15px 4px rgba(255, 215, 0, 0.8);
-      animation: scanAnim 1.8s ease-in-out infinite; z-index: 10;
-    }
-    .scanner-overlay {
-      display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(200, 150, 102, 0.15); z-index: 5;
-      justify-content: center; align-items: center; color: #fff; font-weight: 700;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.8); font-size: 16px; letter-spacing: 0.5px;
-    }
-    @keyframes scanAnim {
-      0% { top: 0%; }
-      50% { top: 98%; }
-      100% { top: 0%; }
-    }
-
-    .photo-status { font-size: 13px; color: #2e7d32; font-weight: 600; text-align: center; margin-top: 8px; display: none; }
-    .analyze-btn {
-      width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none;
-      border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .analyze-btn:disabled { background: #888; cursor: not-allowed; }
-
-    #results { display: none; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
-    .score-card {
-      background: linear-gradient(135deg, #1a1a1a, #333); color: #fff; padding: 20px;
-      border-radius: 16px; text-align: center; margin-bottom: 18px;
-    }
-    .score-num { font-size: 38px; font-weight: 800; color: var(--accent); }
-    .stars { font-size: 20px; letter-spacing: 3px; margin: 4px 0; }
-    .share-btn {
-      margin-top: 12px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
-      padding: 8px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; font-weight: 600;
-    }
-    .result-block { background: var(--bg); padding: 16px; border-radius: 14px; margin-bottom: 14px; }
-    .result-block h3 { margin: 0 0 8px; font-size: 16px; color: var(--primary); }
-    .result-block p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; }
-    .shop-item {
-      display: flex; justify-content: space-between; align-items: center; background: #fff;
-      padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px;
-    }
-    .shop-info strong { display: block; font-size: 14px; color: var(--primary); }
-    .shop-info span { font-size: 12px; color: var(--accent); font-weight: 600; }
-    .shop-btn {
-      background: var(--accent); color: #fff; text-decoration: none; padding: 8px 12px;
-      border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
-    }
-    .paywall-modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 20px; z-index: 100;
-    }
-    .paywall-box { background: #fff; padding: 28px 24px; border-radius: 24px; max-width: 400px; text-align: center; }
-    .paywall-box h2 { margin: 0 0 10px; font-size: 22px; }
-    .paywall-box p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-    .upgrade-btn {
-      display: block; width: 100%; padding: 14px; background: var(--accent); color: #fff;
-      text-decoration: none; border-radius: 12px; font-weight: 700; font-size: 16px; margin-bottom: 10px;
-    }
+    body { margin: 0; background: #faf8f6; color: #2d2d2d; padding: 16px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 480px; background: #fff; border-radius: 24px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    header { text-align: center; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 28px; color: #1a1a1a; }
+    h1 span { color: #c89666; font-style: italic; }
+    .badge { display: inline-block; background: #fdf6ee; color: #c89666; border: 1px solid #c89666; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+    .sec { margin-bottom: 18px; }
+    label.title { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; color: #757575; }
+    select { width: 100%; padding: 12px; border: 1.5px solid #eae4de; border-radius: 12px; font-size: 15px; background: #faf8f6; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .g-btn { padding: 14px; border: 1.5px solid #eae4de; border-radius: 12px; background: #faf8f6; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
+    .g-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+    .p-btn { border: 2px dashed #c89666; border-radius: 14px; padding: 14px 8px; text-align: center; background: #fdfbf9; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .p-btn span { font-size: 22px; display: block; margin-bottom: 4px; }
+    .preview-box { position: relative; width: 100%; margin-top: 12px; border-radius: 14px; overflow: hidden; display: none; border: 2px solid #c89666; }
+    #preview { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+    .scan-line { display: none; position: absolute; left: 0; width: 100%; height: 4px; background: #ffd700; box-shadow: 0 0 15px 4px rgba(255,215,0,0.8); animation: scan 1.6s infinite; z-index: 10; }
+    .scan-text { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.35); color: #fff; font-weight: 700; justify-content: center; align-items: center; z-index: 5; font-size: 16px; }
+    @keyframes scan { 0% { top: 0%; } 50% { top: 98%; } 100% { top: 0%; } }
+    .main-btn { width: 100%; padding: 16px; background: #1a1a1a; color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .main-btn:disabled { background: #999; }
+    #results { display: none; margin-top: 20px; border-top: 1px solid #eae4de; padding-top: 18px; }
+    .score-card { background: #1a1a1a; color: #fff; padding: 18px; border-radius: 16px; text-align: center; margin-bottom: 14px; }
+    .score-num { font-size: 36px; font-weight: 800; color: #c89666; }
+    .box { background: #faf8f6; padding: 14px; border-radius: 14px; margin-bottom: 12px; }
+    .box h3 { margin: 0 0 6px; font-size: 15px; }
+    .box p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; }
+    .shop-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px; border-radius: 10px; border: 1px solid #eae4de; margin-top: 8px; }
+    .shop-btn { background: #c89666; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
   </style>
 </head>
 <body>
-
-<div class="app-container">
+<div class="app">
   <header>
     <h1>StyleCheck <span>AI</span></h1>
-    <p class="subtitle">Ο προσωπικός σου στυλίστας σε 10 δευτερόλεπτα</p>
-    <div class="credits-badge" id="creditsBadge">Δωρεάν έλεγχοι: 2</div>
+    <div class="badge" id="cred">Δωρεάν έλεγχοι: 2</div>
   </header>
 
-  <div class="section">
-    <label class="sec-title">1. Είμαι:</label>
-    <div class="gender-group">
-      <div class="gender-btn active" id="btnWoman" onclick="window.selectedGender='Γυναίκα'; this.classList.add('active'); document.getElementById('btnMan').classList.remove('active'); document.getElementById('beautyTitle').innerText='💄 Μακιγιάζ & Μαλλιά';">Γυναίκα</div>
-      <div class="gender-btn" id="btnMan" onclick="window.selectedGender='Άντρας'; this.classList.add('active'); document.getElementById('btnWoman').classList.remove('active'); document.getElementById('beautyTitle').innerText='💈 Μαλλιά & Grooming';">Άντρας</div>
+  <div class="sec">
+    <label class="title">1. Είμαι:</label>
+    <div class="grid2">
+      <div class="g-btn active" id="wBtn" onclick="setG('Γυναίκα')">Γυναίκα</div>
+      <div class="g-btn" id="mBtn" onclick="setG('Άντρας')">Άντρας</div>
     </div>
   </div>
 
-  <div class="section">
-    <label class="sec-title">2. Πού πηγαίνεις;</label>
-    <select id="occasion">
+  <div class="sec">
+    <label class="title">2. Πού πηγαίνεις;</label>
+    <select id="occ">
       <option value="Πρωινός καφές / Βόλτα">☕ Πρωινός καφές / Βόλτα</option>
-      <option value="Γραφείο / Επαγγελματικό ραντεβού">💼 Γραφείο / Επαγγελματικό</option>
+      <option value="Γραφείο / Επαγγελματικό">💼 Γραφείο / Επαγγελματικό</option>
       <option value="Βραδινή έξοδος / Ποτό">🍸 Βραδινή έξοδος / Ποτό</option>
       <option value="Ρομαντικό ραντεβού">✨ Ρομαντικό ραντεβού</option>
-      <option value="Γάμος / Βάφτιση / Επίσημο">🥂 Γάμος / Επίσημο</option>
-      <option value="Γυμναστήριο / Casual">👟 Γυμναστήριο / Sport</option>
+      <option value="Γάμος / Επίσημο">🥂 Γάμος / Επίσημο</option>
     </select>
   </div>
 
-  <div class="section">
-    <label class="sec-title">3. Ολόσωμη Φωτογραφία</label>
-    <div class="photo-actions">
-      <div class="photo-btn" onclick="document.getElementById('cameraInput').click()">
-        <span>📸</span>
-        Άνοιγμα Κάμερας
-      </div>
-      <div class="photo-btn" onclick="document.getElementById('galleryInput').click()">
-        <span>🖼️</span>
-        Από Συλλογή
-      </div>
+  <div class="sec">
+    <label class="title">3. Ολόσωμη Φωτογραφία</label>
+    <div class="grid2">
+      <div class="p-btn" onclick="document.getElementById('cam').click()"><span>📸</span>Κάμερα</div>
+      <div class="p-btn" onclick="document.getElementById('gal').click()"><span>🖼️</span>Συλλογή</div>
     </div>
-    <input type="file" id="cameraInput" accept="image/*" capture="user" style="display:none" onchange="loadImmediatePhoto(this)">
-    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="loadImmediatePhoto(this)">
-    
-    <div class="photo-status" id="photoStatus">✅ Η φωτογραφία φορτώθηκε!</div>
-    
-    <div class="preview-wrapper" id="previewWrapper">
-      <div class="scanner-line" id="scannerLine"></div>
-      <div class="scanner-overlay" id="scannerOverlay">🔍 Στυλιστικό Check σε εξέλιξη...</div>
-      <img id="preview" alt="Το Outfit σου">
+    <input type="file" id="cam" accept="image/*" capture="user" style="display:none" onchange="showImg(this)">
+    <input type="file" id="gal" accept="image/*" style="display:none" onchange="showImg(this)">
+    <div class="preview-box" id="pBox">
+      <div class="scan-line" id="sLine"></div>
+      <div class="scan-text" id="sText">🔍 Στυλιστικό Check...</div>
+      <img id="preview">
     </div>
   </div>
 
-  <button type="button" class="analyze-btn" id="analyzeBtn" onclick="analyzeOutfit()">Έλεγχος Outfit ✨</button>
+  <button type="button" class="main-btn" id="goBtn" onclick="runAI()">Έλεγχος Outfit ✨</button>
 
   <div id="results">
     <div class="score-card">
-      <div class="score-num" id="scoreDisplay">8.5/10</div>
-      <div class="stars" id="starsDisplay">⭐⭐⭐⭐⭐</div>
-      <div id="verdictDisplay" style="font-size: 14px; opacity: 0.9;">Υπέροχο στυλ!</div>
-      <button type="button" class="share-btn" onclick="shareResult()">📤 Κοινοποίηση Αποτελέσματος</button>
+      <div class="score-num" id="sc"></div>
+      <div id="st" style="font-size:20px;margin:4px 0;"></div>
+      <div id="vd" style="font-size:14px;"></div>
     </div>
-
-    <div class="result-block">
-      <h3>👗 Στυλιστική Κριτική & Διορθώσεις</h3>
-      <p id="outfitCritique"></p>
-    </div>
-
-    <div class="result-block">
-      <h3 id="beautyTitle">💄 Μακιγιάζ & Μαλλιά</h3>
-      <p id="beautyAdvice"></p>
-    </div>
-
-    <div class="result-block">
-      <h3>🛍️ Προτάσεις & Brands (Shop the Look)</h3>
-      <div id="shopList"></div>
-    </div>
+    <div class="box"><h3>👗 Στυλιστική Κριτική</h3><p id="crit"></p></div>
+    <div class="box"><h3 id="bTitle">💄 Μακιγιάζ & Μαλλιά</h3><p id="beau"></p></div>
+    <div class="box"><h3>🛍️ Προτάσεις & Brands</h3><div id="shop"></div></div>
   </div>
 </div>
 
-<div class="paywall-modal" id="paywallModal">
-  <div class="paywall-box">
-    <h2>✨ Θέλεις απεριόριστο στυλ;</h2>
-    <p>Χρησιμοποίησες τους 2 δωρεάν ελέγχους σου! Αναβάθμισε σε <strong>StyleCheck PRO</strong> για απεριόριστους στυλιστικούς ελέγχους κάθε μέρα.</p>
+<script>
+  let gender = 'Γυναίκα', fileObj = null;
+  let creds = parseInt(localStorage.getItem('sc_c') || '2');
+  document.getElementById('cred').innerText = 'Δωρεάν έλεγχοι: ' + creds;
+
+  function setG(g) {
+    gender = g;
+    document.getElementById('wBtn').className = g === 'Γυναίκα' ? 'g-btn active' : 'g-btn';
+    document.getElementById('mBtn').className = g === 'Άντρας' ? 'g-btn active' : 'g-btn';
+    document.getElementById('bTitle').innerText = g === 'Γυναίκα' ? '💄 Μακιγιάζ & Μαλλιά' : '💈 Μαλλιά & Grooming';
+  }
+
+  function showImg(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    fileObj = inp.files[0];
+    document.getElementById('preview').src = URL.createObjectURL(fileObj);
+    document.getElementById('pBox').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+  }
+
+  function getBase64(file) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        let w = img.width, h = img.height, max = 700;
+        if (w > h && w > max) { h *= max/w; w = max; }
+        else if (h > max) { w *= max/h; h = max; }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', 0.7).split(',')[1]);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  async function runAI() {
+    if (creds <= 0) { alert('Τέλος δωρεάν ελέγχων! Ώρα για PRO.'); return; }
+    if (!fileObj) { alert('Βάλε πρώτα μια φωτογραφία!'); return; }
+    const btn = document.getElementById('goBtn');
+    btn.disabled = true; btn.innerText = 'Ελέγχεται...';
+    document.getElementById('sLine').style.display = 'block';
+    document.getElementById('sText').style.display = 'flex';
+    try {
+      const b64 = await getBase64(fileObj);
+      const r = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gender, occasion: document.getElementById('occ').value, image: b64, mimeType: 'image/jpeg' })
+      });
+      const d = await r.json();
+      if (d.error) throw new Error(d.error);
+      creds--; localStorage.setItem('sc_c', creds);
+      document.getElementById('cred').innerText = 'Δωρεάν έλεγχοι: ' + creds;
+      document.getElementById('sc').innerText = d.score;
+      document.getElementById('st').innerText = d.stars;
+      document.getElementById('vd').innerText = d.verdict;
+      document.getElementById('crit').innerText = d.outfitCritique;
+      document.getElementById('beau').innerText = d.beautyAdvice;
+      document.getElementById('shop').innerHTML = d.recommendations.map(x => 
+        `<div class="shop-item"><div><strong>${x.item}</strong><br><small style="color:#c89666">${x.brand}</small></div>
+        <a href="https://skroutz.gr{encodeURIComponent(x.brand+' '+x.item)}" target="_blank" class="shop-btn">Αγορά ↗</a></div>`
+      ).join('');
+      document.getElementById('results').style.display = 'block';
+    } catch (e) { alert('Σφάλμα: ' + e.message); }
+    finally {
+      btn.disabled = false; btn.innerText = 'Έλεγχος Outfit ✨';
+      document.getElementById('sLine').style.display = 'none';
+      document.getElementById('sText').style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>
