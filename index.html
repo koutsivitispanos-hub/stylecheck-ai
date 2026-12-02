@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StyleCheck AI</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#faf8f6;color:#222;padding:16px;display:flex;justify-content:center}
+.box{width:100%;max-width:460px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+h1{text-align:center;margin:0 0 6px;font-size:26px}
+h1 span{color:#c89666;font-style:italic}
+.sub{text-align:center;color:#777;font-size:13px;margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:700;color:#666;margin:14px 0 6px;text-transform:uppercase}
+select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#faf8f6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gbtn{padding:12px;border:1px solid #ddd;border-radius:10px;text-align:center;font-weight:700;background:#faf8f6;cursor:pointer}
+.gbtn.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.pbtn{border:2px dashed #c89666;border-radius:12px;padding:14px;text-align:center;background:#fdfbf9;font-weight:600;font-size:14px;display:block;cursor:pointer}
+#prev{width:100%;max-height:320px;object-fit:cover;border-radius:10px;display:none;margin-top:10px}
+.go{width:100%;padding:15px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer}
+.go:disabled{background:#aaa}
+#load{display:none;text-align:center;padding:20px;color:#c89666;font-weight:700}
+#res{display:none;margin-top:20px;border-top:1px solid #eee;padding-top:16px}
+.score{background:#1a1a1a;color:#fff;padding:18px;border-radius:14px;text-align:center;margin-bottom:14px}
+.snum{font-size:34px;font-weight:800;color:#c89666}
+.card{background:#faf8f6;padding:14px;border-radius:12px;margin-bottom:12px;font-size:14px;line-height:1.5}
+.card h3{margin:0 0 6px;font-size:15px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:8px;border:1px solid #eee;margin-top:8px}
+.buy{background:#c89666;color:#fff;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>StyleCheck <span>AI</span></h1>
+<div class="sub">Ο προσωπικός σου στυλίστας σε 10"</div>
+
+<label>1. Είμαι:</label>
+<div class="row">
+<div class="gbtn on" id="wBtn" onclick="setG('Γυναίκα')">Γυναίκα</div>
+<div class="gbtn" id="mBtn" onclick="setG('Άντρας')">Άντρας</div>
+</div>
+
+<label>2. Πού πηγαίνεις;</label>
+<select id="occ">
+<option value="Πρωινός καφές / Βόλτα">☕ Πρωινός καφές / Βόλτα</option>
+<option value="Γραφείο / Επαγγελματικό">💼 Γραφείο / Επαγγελματικό</option>
+<option value="Βραδινή έξοδος / Ποτό">🍸 Βραδινή έξοδος / Ποτό</option>
+<option value="Ρομαντικό ραντεβού">✨ Ρομαντικό ραντεβού</option>
+<option value="Γάμος / Επίσημο">🥂 Γάμος / Επίσημο</option>
+</select>
+
+<label>3. Ολόσωμη Φωτογραφία</label>
+<div class="row">
+<label for="cam" class="pbtn">📸 Κάμερα</label>
+<label for="gal" class="pbtn">🖼️ Συλλογή</label>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="loadImg(event)">
+<input type="file" id="gal" accept="image/*" style="display:none" onchange="loadImg(event)">
+<img id="prev">
+
+<button class="go" id="goBtn" onclick="runAI()">Έλεγχος Outfit ✨</button>
+<div id="load">⏳ Ο AI στυλίστας εξετάζει το look σου...</div>
+
+<div id="res">
+<div class="score">
+<div class="snum" id="sc"></div>
+<div id="st" style="font-size:18px;margin:4px 0"></div>
+<div id="vd" style="font-size:13px;opacity:.9"></div>
+</div>
+<div class="card"><h3>👗 Κριτική & Διορθώσεις</h3><div id="cr"></div></div>
+<div class="card"><h3 id="bt">💄 Μακιγιάζ & Μαλλιά</h3><div id="ba"></div></div>
+<div class="card"><h3>🛍️ Προτάσεις & Brands</h3><div id="sh"></div></div>
+</div>
+</div>
+
+<script>
+let g='Γυναίκα',img64='';
+function setG(val){
+g=val;
+document.getElementById('wBtn').className=val==='Γυναίκα'?'gbtn on':'gbtn';
+document.getElementById('mBtn').className=val==='Άντρας'?'gbtn on':'gbtn';
+document.getElementById('bt').innerText=val==='Γυναίκα'?'💄 Μακιγιάζ & Μαλλιά':'💈 Μαλλιά & Grooming';
+}
+function loadImg(e){
+const f=e.target.files[0];if(!f)return;
+const r=new FileReader();
+r.onload=function(ev){
+const im=new Image();
+im.onload=function(){
+const c=document.createElement('canvas');
+const max=800;let w=im.width,h=im.height;
+if(w>h&&w>max){h*=max/w;w=max}else if(h>max){w*=max/h;h=max}
+c.width=w;c.height=h;
+c.getContext('2d').drawImage(im,0,0,w,h);
+const d=c.toDataURL('image/jpeg',0.75);
+const p=document.getElementById('prev');
+p.src=d;p.style.display='block';
+img64=d.split(',')[1];
+};im.src=ev.target.result;
+};r.readAsDataURL(f);
+}
+async function runAI(){
+if(!img64){alert('Ανέβασε ή βγάλε φωτογραφία πρώτα!');return;}
+const btn=document.getElementById('goBtn');
+btn.disabled=true;
+document.getElementById('load').style.display='block';
+document.getElementById('res').style.display='none';
+try{
+const r=await fetch('/api/analyze',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({gender:g,occasion:document.getElementById('occ').value,image:img64,mimeType:'image/jpeg'})
+});
+const res=await r.json();
+if(res.error)throw new Error(res.error);
+document.getElementById('sc').innerText=res.score;
+document.getElementById('st').innerText=res.stars;
+document.getElementById('vd').innerText=res.verdict;
+document.getElementById('cr').innerText=res.outfitCritique;
+document.getElementById('ba').innerText=res.beautyAdvice;
+const sh=document.getElementById('sh');sh.innerHTML='';
+res.recommendations.forEach(x=>{
+const u='https://skroutz.gr(x.brand+' '+x.item);
+sh.innerHTML+=`<div class="item"><div><strong>${x.item}</strong><br><small style="color:#c89666">${x.brand}</small></div><a href="${u}" target="_blank" class="buy">Αγορά ↗</a></div>`;
+});
+document.getElementById('res').style.display='block';
+}catch(err){alert('Σφάλμα: '+err.message);}
+finally{btn.disabled=false;document.getElementById('load').style.display='none';}
+}
+</script>
+</body>
+</html>
