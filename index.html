@@ -25,23 +25,19 @@
       display: inline-block; background: #fdf6ee; color: var(--accent); border: 1px solid var(--accent);
       padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 10px;
     }
-    
     .section { margin-bottom: 20px; }
     label.sec-title { display: block; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; color: var(--muted); }
-    
     select {
       width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
       font-size: 15px; background: var(--bg); color: var(--primary); outline: none;
     }
-    select:focus { border-color: var(--accent); }
-
     .gender-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .gender-btn {
-      padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg);
-      font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; color: var(--primary);
+      padding: 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg);
+      font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; color: var(--primary);
+      -webkit-tap-highlight-color: transparent;
     }
     .gender-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
     .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .photo-btn {
       border: 2px dashed var(--accent); border-radius: 14px; padding: 16px 10px; text-align: center;
@@ -49,21 +45,18 @@
     }
     .photo-btn span { font-size: 24px; display: block; margin-bottom: 4px; }
     #preview { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; display: none; margin-top: 12px; }
-
     .analyze-btn {
       width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none;
       border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .analyze-btn:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; }
-
+    .analyze-btn:disabled { background: #ccc; cursor: not-allowed; }
     .loader { display: none; text-align: center; padding: 24px 0; }
     .spinner {
       width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent);
       border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-
     #results { display: none; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
     .score-card {
       background: linear-gradient(135deg, #1a1a1a, #333); color: #fff; padding: 20px;
@@ -75,11 +68,9 @@
       margin-top: 12px; background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);
       padding: 8px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; font-weight: 600;
     }
-    
     .result-block { background: var(--bg); padding: 16px; border-radius: 14px; margin-bottom: 14px; }
     .result-block h3 { margin: 0 0 8px; font-size: 16px; color: var(--primary); }
     .result-block p { margin: 0; font-size: 14px; line-height: 1.5; color: #444; }
-
     .shop-item {
       display: flex; justify-content: space-between; align-items: center; background: #fff;
       padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px;
@@ -90,14 +81,11 @@
       background: var(--accent); color: #fff; text-decoration: none; padding: 8px 12px;
       border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
-
     .paywall-modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 20px; z-index: 100;
     }
-    .paywall-box {
-      background: #fff; padding: 28px 24px; border-radius: 24px; max-width: 400px; text-align: center;
-    }
+    .paywall-box { background: #fff; padding: 28px 24px; border-radius: 24px; max-width: 400px; text-align: center; }
     .paywall-box h2 { margin: 0 0 10px; font-size: 22px; }
     .paywall-box p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
     .upgrade-btn {
@@ -118,8 +106,8 @@
   <div class="section">
     <label class="sec-title">1. Είμαι:</label>
     <div class="gender-group">
-      <button type="button" class="gender-btn active" id="btnWoman">Γυναίκα</button>
-      <button type="button" class="gender-btn" id="btnMan">Άντρας</button>
+      <div class="gender-btn active" id="btnWoman" onclick="window.selectedGender='Γυναίκα'; this.classList.add('active'); document.getElementById('btnMan').classList.remove('active'); document.getElementById('beautyTitle').innerText='💄 Μακιγιάζ & Μαλλιά';">Γυναίκα</div>
+      <div class="gender-btn" id="btnMan" onclick="window.selectedGender='Άντρας'; this.classList.add('active'); document.getElementById('btnWoman').classList.remove('active'); document.getElementById('beautyTitle').innerText='💈 Μαλλιά & Grooming';">Άντρας</div>
     </div>
   </div>
 
@@ -147,12 +135,12 @@
         Από Συλλογή
       </label>
     </div>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
-    <input type="file" id="galleryInput" accept="image/*" style="display:none">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
+    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImage(event)">
     <img id="preview" alt="Προεπισκόπηση">
   </div>
 
-  <button type="button" class="analyze-btn" id="analyzeBtn">Έλεγχος Outfit ✨</button>
+  <button type="button" class="analyze-btn" id="analyzeBtn" onclick="analyzeOutfit()">Έλεγχος Outfit ✨</button>
 
   <div class="loader" id="loader">
     <div class="spinner"></div>
@@ -164,7 +152,7 @@
       <div class="score-num" id="scoreDisplay">8.5/10</div>
       <div class="stars" id="starsDisplay">⭐⭐⭐⭐⭐</div>
       <div id="verdictDisplay" style="font-size: 14px; opacity: 0.9;">Υπέροχο στυλ!</div>
-      <button type="button" class="share-btn" id="shareBtn">📤 Κοινοποίηση Αποτελέσματος</button>
+      <button type="button" class="share-btn" onclick="shareResult()">📤 Κοινοποίηση Αποτελέσματος</button>
     </div>
 
     <div class="result-block">
@@ -194,7 +182,7 @@
 </div>
 
 <script>
-  let selectedGender = 'Γυναίκα';
+  window.selectedGender = 'Γυναίκα';
   let base64Image = '';
   let mimeType = '';
   let lastScore = '';
@@ -210,24 +198,13 @@
   }
 
   function updateCreditsUI() {
-    const c = getCredits();
-    document.getElementById('creditsBadge').innerText = `Δωρεάν έλεγχοι: ${c}`;
+    document.getElementById('creditsBadge').innerText = 'Δωρεάν έλεγχοι: ' + getCredits();
   }
+  updateCreditsUI();
 
-  document.addEventListener('DOMContentLoaded', () => {
-    updateCreditsUI();
-
-    const btnWoman = document.getElementById('btnWoman');
-    const btnMan = document.getElementById('btnMan');
-
-    btnWoman.addEventListener('click', () => {
-      selectedGender = 'Γυναίκα';
-      btnWoman.classList.add('active');
-      btnMan.classList.remove('active');
-      document.getElementById('beautyTitle').innerText = '💄 Μακιγιάζ & Μαλλιά';
-    });
-
-    btnMan.addEventListener('click', () => {
-      selectedGender = 'Άντρας';
-      btnMan.classList.add('active');
-      btnWoman.classList.remove('active');
+  function handleImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    mimeType = file.type;
+    const reader = new FileReader();
+    reader.onload = function(e) {
