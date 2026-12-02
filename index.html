@@ -44,20 +44,39 @@
       background: #fdfbf9; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); display: block;
     }
     .photo-btn span { font-size: 24px; display: block; margin-bottom: 4px; }
-    #preview { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; display: none; margin-top: 12px; border: 2px solid var(--accent); }
+    
+    /* Περιοχή Φωτογραφίας & Εφέ Σάρωσης (Scanner) */
+    .preview-wrapper {
+      position: relative; width: 100%; margin-top: 14px; border-radius: 14px;
+      overflow: hidden; display: none; border: 2px solid var(--accent);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    #preview { width: 100%; max-height: 400px; object-fit: cover; display: block; }
+    .scanner-line {
+      display: none; position: absolute; left: 0; width: 100%; height: 4px;
+      background: #ffd700; box-shadow: 0 0 15px 4px rgba(255, 215, 0, 0.8);
+      animation: scanAnim 1.8s ease-in-out infinite; z-index: 10;
+    }
+    .scanner-overlay {
+      display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(200, 150, 102, 0.15); z-index: 5;
+      justify-content: center; align-items: center; color: #fff; font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8); font-size: 16px; letter-spacing: 0.5px;
+    }
+    @keyframes scanAnim {
+      0% { top: 0%; }
+      50% { top: 98%; }
+      100% { top: 0%; }
+    }
+
     .photo-status { font-size: 13px; color: #2e7d32; font-weight: 600; text-align: center; margin-top: 8px; display: none; }
     .analyze-btn {
       width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none;
       border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .analyze-btn:disabled { background: #ccc; cursor: not-allowed; }
-    .loader { display: none; text-align: center; padding: 24px 0; }
-    .spinner {
-      width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent);
-      border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .analyze-btn:disabled { background: #888; cursor: not-allowed; }
+
     #results { display: none; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
     .score-card {
       background: linear-gradient(135deg, #1a1a1a, #333); color: #fff; padding: 20px;
@@ -127,27 +146,28 @@
   <div class="section">
     <label class="sec-title">3. Ολόσωμη Φωτογραφία</label>
     <div class="photo-actions">
-      <label for="cameraInput" class="photo-btn">
+      <div class="photo-btn" onclick="document.getElementById('cameraInput').click()">
         <span>📸</span>
         Άνοιγμα Κάμερας
-      </label>
-      <label for="galleryInput" class="photo-btn">
+      </div>
+      <div class="photo-btn" onclick="document.getElementById('galleryInput').click()">
         <span>🖼️</span>
         Από Συλλογή
-      </label>
+      </div>
     </div>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="processPhoto(this)">
-    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="processPhoto(this)">
+    <input type="file" id="cameraInput" accept="image/*" capture="user" style="display:none" onchange="loadImmediatePhoto(this)">
+    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="loadImmediatePhoto(this)">
+    
     <div class="photo-status" id="photoStatus">✅ Η φωτογραφία φορτώθηκε!</div>
-    <img id="preview" alt="Προεπισκόπηση">
+    
+    <div class="preview-wrapper" id="previewWrapper">
+      <div class="scanner-line" id="scannerLine"></div>
+      <div class="scanner-overlay" id="scannerOverlay">🔍 Στυλιστικό Check σε εξέλιξη...</div>
+      <img id="preview" alt="Το Outfit σου">
+    </div>
   </div>
 
   <button type="button" class="analyze-btn" id="analyzeBtn" onclick="analyzeOutfit()">Έλεγχος Outfit ✨</button>
-
-  <div class="loader" id="loader">
-    <div class="spinner"></div>
-    <p>Ο AI στυλίστας εξετάζει το look σου...</p>
-  </div>
 
   <div id="results">
     <div class="score-card">
@@ -178,26 +198,3 @@
   <div class="paywall-box">
     <h2>✨ Θέλεις απεριόριστο στυλ;</h2>
     <p>Χρησιμοποίησες τους 2 δωρεάν ελέγχους σου! Αναβάθμισε σε <strong>StyleCheck PRO</strong> για απεριόριστους στυλιστικούς ελέγχους κάθε μέρα.</p>
-    <a href="#" class="upgrade-btn" id="upgradeLink">Ξεκλείδωσε PRO (3,99€/μήνα)</a>
-    <button type="button" onclick="document.getElementById('paywallModal').style.display='none'" style="background:none;border:none;color:#757575;cursor:pointer;font-size:13px;">Κλείσιμο</button>
-  </div>
-</div>
-
-<script>
-  window.selectedGender = 'Γυναίκα';
-  window.compressedBase64 = '';
-  let lastScore = '';
-  let lastVerdict = '';
-
-  function getCredits() {
-    let c = localStorage.getItem('stylecheck_credits');
-    if (c === null) {
-      localStorage.setItem('stylecheck_credits', '2');
-      return 2;
-    }
-    return parseInt(c, 10);
-  }
-
-  function updateCreditsUI() {
-    document.getElementById('creditsBadge').innerText = 'Δωρεάν έλεγχοι: ' + getCredits();
-  }
