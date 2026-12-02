@@ -44,7 +44,8 @@
       background: #fdfbf9; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); display: block;
     }
     .photo-btn span { font-size: 24px; display: block; margin-bottom: 4px; }
-    #preview { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; display: none; margin-top: 12px; }
+    #preview { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; display: none; margin-top: 12px; border: 2px solid var(--accent); }
+    .photo-status { font-size: 13px; color: #2e7d32; font-weight: 600; text-align: center; margin-top: 8px; display: none; }
     .analyze-btn {
       width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none;
       border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
@@ -135,8 +136,9 @@
         Από Συλλογή
       </label>
     </div>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
-    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImage(event)">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="processPhoto(this)">
+    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="processPhoto(this)">
+    <div class="photo-status" id="photoStatus">✅ Η φωτογραφία φορτώθηκε!</div>
     <img id="preview" alt="Προεπισκόπηση">
   </div>
 
@@ -183,8 +185,7 @@
 
 <script>
   window.selectedGender = 'Γυναίκα';
-  let base64Image = '';
-  let mimeType = '';
+  window.compressedBase64 = '';
   let lastScore = '';
   let lastVerdict = '';
 
@@ -200,11 +201,3 @@
   function updateCreditsUI() {
     document.getElementById('creditsBadge').innerText = 'Δωρεάν έλεγχοι: ' + getCredits();
   }
-  updateCreditsUI();
-
-  function handleImage(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    mimeType = file.type;
-    const reader = new FileReader();
-    reader.onload = function(e) {
